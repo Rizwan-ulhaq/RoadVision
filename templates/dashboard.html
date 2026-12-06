@@ -9,30 +9,80 @@
 </head>
 <body>
 <div class="layout">
-  <aside class="sidebar">
-    <div class="brand">RoadVision</div>
-    <div class="brand-sub">Monitoring System</div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-row">
+      <span class="brand-mark" aria-hidden="true">RV</span>
+      <span class="brand-text">
+        <span class="brand">RoadVision</span>
+        <span class="brand-sub">Monitoring System</span>
+      </span>
+    </div>
     <nav>
-      <button class="nav-btn active" data-view="overview">Overview</button>
-      <button class="nav-btn" data-view="parking">Parking</button>
-      <button class="nav-btn" data-view="traffic">Traffic</button>
-      <button class="nav-btn" data-view="plates">Plates</button>
-      <button class="nav-btn" data-view="events">Events</button>
-      <button class="nav-btn" data-view="forecast">Forecast</button>
-      <button class="nav-btn" data-view="intersection">Intersection</button>
-      <button class="nav-btn" data-view="signs">Signs</button>
+      <button class="nav-btn active" data-view="overview">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="nav-label">Overview</span>
+      </button>
+      <button class="nav-btn" data-view="parking">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 16.5v-9h3.4a2.9 2.9 0 0 1 0 5.8H10"/></svg>
+        <span class="nav-label">Parking</span>
+      </button>
+      <button class="nav-btn" data-view="traffic">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-6"/><path d="M12 20V5"/><path d="M17 20v-9"/></svg>
+        <span class="nav-label">Traffic</span>
+      </button>
+      <button class="nav-btn" data-view="plates">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M6 12h.01M18 12h.01M9.5 10.2v3.6M14 10.2v3.6"/></svg>
+        <span class="nav-label">Plates</span>
+      </button>
+      <button class="nav-btn" data-view="events">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.8 19.5h18.4L12 3.5z"/><path d="M12 10v4"/><path d="M12 17.2h.01"/></svg>
+        <span class="nav-label">Events</span>
+      </button>
+      <button class="nav-btn" data-view="forecast">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17.5 9 11l4 3.5L21 6.5"/><path d="M15.5 6.5H21V12"/></svg>
+        <span class="nav-label">Forecast</span>
+      </button>
+      <button class="nav-btn" data-view="intersection">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="19" rx="2.5"/><circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>
+        <span class="nav-label">Intersection</span>
+      </button>
+      <button class="nav-btn" data-view="signs">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5v-7"/><path d="M4.5 2.5h12l-2.6 3.2 2.6 3.3h-12z"/></svg>
+        <span class="nav-label">Signs</span>
+      </button>
     </nav>
     <div class="sidebar-foot">YOLOv8 / YOLO11 / RT-DETR<br>BoT-SORT &middot; PaddleOCR</div>
   </aside>
+  <div id="nav-backdrop" aria-hidden="true"></div>
 
   <main class="content">
+    <div class="topbar">
+      <button id="sidebar-toggle" class="icon-btn" aria-label="Toggle sidebar" title="Collapse / expand sidebar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+      </button>
+      <span class="live-dot" aria-hidden="true"></span>
+      <span class="topbar-title">Live monitoring</span>
+    </div>
+
     <section id="view-overview" class="view active">
       <h1>Overview</h1>
       <div class="cards">
-        <div class="card"><div class="card-label">Free slots</div><div class="card-value" id="stat-free">–</div></div>
-        <div class="card"><div class="card-label">Vehicles counted</div><div class="card-value" id="stat-counted">–</div></div>
-        <div class="card"><div class="card-label">Congestion</div><div class="card-value" id="stat-congestion">–</div></div>
-        <div class="card"><div class="card-label">Events logged</div><div class="card-value" id="stat-events">–</div></div>
+        <div class="card">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+          <div><div class="card-label">Free slots</div><div class="card-value" id="stat-free">–</div></div>
+        </div>
+        <div class="card">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15.5 6 10.8A2 2 0 0 1 7.9 9.4h8.2a2 2 0 0 1 1.9 1.4l1.5 4.7"/><path d="M3.5 15.5h17V19h-17z"/><path d="M7 19v1.5M17 19v1.5"/></svg></span>
+          <div><div class="card-label">Vehicles counted</div><div class="card-value" id="stat-counted">–</div></div>
+        </div>
+        <div class="card">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15a7.5 7.5 0 1 1 15 0"/><path d="M12 15l3.8-3.8"/><path d="M3 19.5h18"/></svg></span>
+          <div><div class="card-label">Congestion</div><div class="card-value" id="stat-congestion">–</div></div>
+        </div>
+        <div class="card">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 9.5a5.5 5.5 0 1 0-11 0c0 5-2.3 6.5-2.3 6.5h15.6s-2.3-1.5-2.3-6.5"/><path d="M10.2 20a2 2 0 0 0 3.6 0"/></svg></span>
+          <div><div class="card-label">Events logged</div><div class="card-value" id="stat-events">–</div></div>
+        </div>
       </div>
       <div class="grid-2">
         <div class="panel">
@@ -128,8 +178,14 @@
     <section id="view-intersection" class="view">
       <h1>Intersection</h1>
       <div class="cards">
-        <div class="card"><div class="card-label">Signal state</div><div class="card-value" id="signal-state">–</div></div>
-        <div class="card"><div class="card-label">Red-light violations</div><div class="card-value" id="signal-violations">–</div></div>
+        <div class="card">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="19" rx="2.5"/><circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg></span>
+          <div><div class="card-label">Signal state</div><div class="card-value" id="signal-state">–</div></div>
+        </div>
+        <div class="card">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.8 19.5h18.4L12 3.5z"/><path d="M12 10v4"/><path d="M12 17.2h.01"/></svg></span>
+          <div><div class="card-label">Red-light violations</div><div class="card-value" id="signal-violations">–</div></div>
+        </div>
       </div>
       <div class="panel">
         <h2>Queues by approach</h2>

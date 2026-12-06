@@ -35,7 +35,7 @@ RoadVision recommends signal timings only. It does not control real traffic sign
 
 ## Dashboard
 
-The FastAPI dashboard has separate views for Overview, Parking, Traffic, Plates, Events, Forecast, Intersection and Signs. The overview shows free slots, vehicles counted, congestion level and events as stat cards, with the latest annotated frame and the slot map on the same page. Slots are colour-coded (green free, red occupied), traffic and forecast charts show recorded and predicted flow, and the plate and sign views support instant search. Counts, plates, events and signs export to CSV. The layout is responsive and works on a phone as well as a desktop. HTML, CSS and JavaScript are kept in separate files under `templates/` and `static/`.
+The FastAPI dashboard has separate views for Overview, Parking, Traffic, Plates, Events, Forecast, Intersection and Signs, each with its own icon in the sidebar. The sidebar collapses to an icon rail on desktop and slides in as an off-canvas drawer on a phone, from the menu button in the top bar. The overview shows free slots, vehicles counted, congestion level and events as stat cards with animated counters, with the latest annotated frame and the slot map on the same page. Slots are colour-coded (green free, red occupied), traffic and forecast charts show recorded and predicted flow, and the plate and sign views support instant search. Counts, plates, events and signs export to CSV. Views animate in on switching, cards lift on hover, and the overview stats update live over a WebSocket (with the 5-second polling refresh kept as fallback). The layout is responsive and works on a phone as well as a desktop. HTML, CSS and JavaScript are kept in separate files under `templates/` and `static/`.
 
 ## Results
 
@@ -109,7 +109,8 @@ parktraffic/     package: detection, pipeline, parking, counting, events,
 configs/         example.yaml (worked example), eval_traffic.yaml,
                  eval_dense.yaml (dense-footage evaluation)
 scripts/         run_pipeline.py, evaluate.py, benchmark_detectors.py,
-                 run_pipeline_dense.py, train_signs.py, export_onnx.py
+                 run_pipeline_dense.py, train_signs.py, export_onnx.py,
+                 seed_demo.py
 templates/       dashboard page
 static/          dashboard CSS and JavaScript
 tests/           pytest suite
@@ -135,6 +136,14 @@ python scripts/run_pipeline.py --config configs/example.yaml
 
 # dashboard
 uvicorn parktraffic.app:app --port 8000     # http://127.0.0.1:8000
+
+# seed the dashboard database with genuine module outputs for a demo:
+# dense-run traffic, parking occupancy on the sample image, sign reads
+# on held-out GTSRB images, OCR on public plate photos, signal states
+# on public traffic-light photos, queues and events from the same runs
+# (plate OCR needs an engine: pip install easyocr — without one the
+# plate step is skipped and says why; re-running resets the demo data)
+python scripts/seed_demo.py
 
 # evaluation and sign classifier training
 python scripts/evaluate.py

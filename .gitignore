@@ -7,6 +7,8 @@ __pycache__/
 
 # Datasets: GTSRB is downloaded by scripts/train_signs.py when needed
 data/gtsrb/
+# Wikimedia Commons photos cached by scripts/seed_demo.py
+data/demo_cache/
 
 # Detector weights are re-downloaded automatically by Ultralytics
 # on first use; only the trained sign classifier and the verified

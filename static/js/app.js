@@ -1,6 +1,18 @@
 "use strict";
 const $ = (s) => document.querySelector(s);
 let flowChart = null, flowChart2 = null, utilChart = null, forecastChart = null;
+const ACCENT = "#1f7aec", ACCENT_FILL = "rgba(31,122,236,.12)", INK = "#0f172a";
+const CHART_ANIM = { duration: 700, easing: "easeOutQuart" };
+
+/* ---------- sidebar toggle: rail on desktop, off-canvas on mobile ---------- */
+$("#sidebar-toggle").addEventListener("click", () => {
+  if (window.matchMedia("(max-width: 860px)").matches) {
+    document.body.classList.toggle("nav-open");
+  } else {
+    document.body.classList.toggle("nav-collapsed");
+  }
+});
+$("#nav-backdrop").addEventListener("click", () => document.body.classList.remove("nav-open"));
 
 document.querySelectorAll(".nav-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -8,11 +20,27 @@ document.querySelectorAll(".nav-btn").forEach((btn) => {
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     btn.classList.add("active");
     $("#view-" + btn.dataset.view).classList.add("active");
+    document.body.classList.remove("nav-open");
     refresh();
   });
 });
 
 async function getJSON(url) { const r = await fetch(url); return r.json(); }
+
+/* Animated number counter: eases from the last shown value to the new one. */
+function animateNumber(el, to, suffix = "") {
+  if (!el) return;
+  const from = parseInt(el.dataset.v || "0", 10);
+  el.dataset.v = to;
+  if (from === to) { el.textContent = to + suffix; return; }
+  const t0 = performance.now(), dur = 650;
+  (function step(t) {
+    const p = Math.min(1, (t - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(from + (to - from) * eased) + suffix;
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
 
 function slotHTML(s) {
   const cls = s.occupied ? "occupied" : "free";
@@ -20,13 +48,14 @@ function slotHTML(s) {
   return `<div class="slot ${cls}">${s.slot_id}<small>${detail}</small></div>`;
 }
 
-async function refreshOverview() {
-  const o = await getJSON("/api/overview");
-  $("#stat-free").textContent = o.free_slots + " / " + o.total_slots;
-  $("#stat-counted").textContent = o.vehicles_counted;
+function renderOverview(o) {
+  animateNumber($("#stat-free"), o.free_slots, " / " + o.total_slots);
+  animateNumber($("#stat-counted"), o.vehicles_counted);
   $("#stat-congestion").textContent = o.congestion_level;
-  $("#stat-events").textContent = o.active_events;
+  animateNumber($("#stat-events"), o.active_events);
 }
+
+async function refreshOverview() { renderOverview(await getJSON("/api/overview")); }
 
 async function refreshSlots() {
   const slots = await getJSON("/api/slots");
@@ -39,7 +68,7 @@ async function refreshSlots() {
     if (utilChart) { utilChart.data.datasets[0].data = data; utilChart.update(); }
     else utilChart = new Chart($("#util-chart"), { type: "bar",
       data: { labels: ["Free", "Occupied"], datasets: [{ data, backgroundColor: ["#16a34a", "#dc2626"] }] },
-      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
+      options: { animation: CHART_ANIM, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
   }
 }
 
@@ -49,8 +78,8 @@ async function refreshFlow() {
   const data = flow.map((f) => f.vehicles);
   if (!window.Chart) return;
   const cfg = { type: "line", data: { labels, datasets: [{ label: "Vehicles in view", data,
-    borderColor: "#0e7c66", backgroundColor: "rgba(14,124,102,.12)", fill: true, tension: .3, pointRadius: 0 }] },
-    options: { scales: { y: { beginAtZero: true } } } };
+    borderColor: ACCENT, backgroundColor: ACCENT_FILL, fill: true, tension: .3, pointRadius: 0 }] },
+    options: { animation: CHART_ANIM, scales: { y: { beginAtZero: true } } } };
   if (flowChart) { flowChart.data.labels = labels; flowChart.data.datasets[0].data = data; flowChart.update(); }
   else flowChart = new Chart($("#flow-chart"), cfg);
   if (flowChart2) { flowChart2.data.labels = labels; flowChart2.data.datasets[0].data = data; flowChart2.update(); }
@@ -93,14 +122,15 @@ async function refreshForecast() {
   if (forecastChart) forecastChart.destroy();
   forecastChart = new Chart($("#forecast-chart"), { type: "line",
     data: { labels, datasets: [
-      { label: "Actual", data: f.actual, borderColor: "#17222b", pointRadius: 0, tension: .3 },
-      { label: "Predicted", data: f.predicted, borderColor: "#0e7c66", pointRadius: 0, tension: .3 }] } });
+      { label: "Actual", data: f.actual, borderColor: INK, pointRadius: 0, tension: .3 },
+      { label: "Predicted", data: f.predicted, borderColor: ACCENT, pointRadius: 0, tension: .3 }] },
+    options: { animation: CHART_ANIM } });
 }
 
 async function refreshIntersection() {
   const d = await getJSON("/api/intersection");
   $("#signal-state").textContent = d.signal ? d.signal.state : "not recorded";
-  $("#signal-violations").textContent = d.violations.length;
+  animateNumber($("#signal-violations"), d.violations.length);
   const rows = Object.keys(d.queues).map((a) =>
     `<tr><td>${a}</td><td>${d.queues[a]}</td><td>${d.recommended_green_s[a] ?? "–"}</td></tr>`).join("");
   $("#queue-table tbody").innerHTML = rows;
@@ -134,3 +164,15 @@ refresh();
 setInterval(refreshOverview, 5000);
 setInterval(refreshSlots, 5000);
 setInterval(refreshFlow, 5000);
+
+/* Live stats over the WebSocket endpoint; polling above stays as fallback. */
+function connectWS() {
+  try {
+    const proto = location.protocol === "https:" ? "wss://" : "ws://";
+    const ws = new WebSocket(proto + location.host + "/ws/stats");
+    ws.onmessage = (m) => { try { renderOverview(JSON.parse(m.data)); } catch (e) { /* keep polling */ } };
+    ws.onclose = () => setTimeout(connectWS, 4000);
+    ws.onerror = () => ws.close();
+  } catch (e) { /* WebSocket unavailable; polling covers it */ }
+}
+connectWS();
