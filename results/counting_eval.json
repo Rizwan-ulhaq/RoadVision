@@ -1,0 +1,14 @@
+{
+  "ground_truth_total": 7,
+  "counted_total": 7,
+  "by_class_direction": {
+    "bus:inbound": 1,
+    "car:inbound": 1,
+    "car:outbound": 3,
+    "motorcycle:outbound": 1,
+    "truck:inbound": 1,
+    "total": 7
+  },
+  "exact_match": true,
+  "note": "Counting logic verified on synthetic tracks with known crossings. The detector-based count on the sample video has no independent manual ground truth and is reported as a raw count only."
+}

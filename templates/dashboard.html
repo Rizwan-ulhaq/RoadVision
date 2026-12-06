@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoadVision — Parking &amp; Traffic Monitoring</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">RoadVision</div>
+    <div class="brand-sub">Monitoring System</div>
+    <nav>
+      <button class="nav-btn active" data-view="overview">Overview</button>
+      <button class="nav-btn" data-view="parking">Parking</button>
+      <button class="nav-btn" data-view="traffic">Traffic</button>
+      <button class="nav-btn" data-view="plates">Plates</button>
+      <button class="nav-btn" data-view="events">Events</button>
+      <button class="nav-btn" data-view="forecast">Forecast</button>
+      <button class="nav-btn" data-view="intersection">Intersection</button>
+      <button class="nav-btn" data-view="signs">Signs</button>
+    </nav>
+    <div class="sidebar-foot">YOLOv8 / YOLO11 / RT-DETR<br>BoT-SORT &middot; PaddleOCR</div>
+  </aside>
+
+  <main class="content">
+    <section id="view-overview" class="view active">
+      <h1>Overview</h1>
+      <div class="cards">
+        <div class="card"><div class="card-label">Free slots</div><div class="card-value" id="stat-free">–</div></div>
+        <div class="card"><div class="card-label">Vehicles counted</div><div class="card-value" id="stat-counted">–</div></div>
+        <div class="card"><div class="card-label">Congestion</div><div class="card-value" id="stat-congestion">–</div></div>
+        <div class="card"><div class="card-label">Events logged</div><div class="card-value" id="stat-events">–</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Latest annotated frame</h2>
+          <img id="latest-frame" src="/results/sample_annotated.jpg" alt="Annotated frame from the latest pipeline run"
+               onerror="this.style.display='none';document.getElementById('frame-empty').style.display='block'">
+          <p id="frame-empty" class="muted" style="display:none">No pipeline run yet. Run the pipeline on a video to produce an annotated frame.</p>
+        </div>
+        <div class="panel">
+          <h2>Parking slots</h2>
+          <div id="slot-map-overview" class="slot-map"></div>
+          <div class="legend"><span class="dot free"></span> Free <span class="dot occupied"></span> Occupied</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Traffic flow</h2>
+        <canvas id="flow-chart" height="110"></canvas>
+      </div>
+    </section>
+
+    <section id="view-parking" class="view">
+      <h1>Parking</h1>
+      <div class="panel">
+        <h2>Slot map</h2>
+        <div id="slot-map" class="slot-map large"></div>
+        <div class="legend"><span class="dot free"></span> Free <span class="dot occupied"></span> Occupied</div>
+      </div>
+      <div class="panel">
+        <h2>Utilisation</h2>
+        <canvas id="util-chart" height="110"></canvas>
+      </div>
+    </section>
+
+    <section id="view-traffic" class="view">
+      <h1>Traffic</h1>
+      <div class="panel toolbar">
+        <label>Class
+          <select id="filter-class">
+            <option value="">All classes</option><option>car</option><option>motorcycle</option>
+            <option>bus</option><option>truck</option>
+          </select>
+        </label>
+        <label>Direction
+          <select id="filter-direction">
+            <option value="">All directions</option><option>inbound</option><option>outbound</option>
+          </select>
+        </label>
+        <a class="btn" href="/api/export/counts.csv">Export counts CSV</a>
+      </div>
+      <div class="panel">
+        <h2>Counts by class and direction</h2>
+        <table id="counts-table"><thead><tr><th>Class</th><th>Direction</th><th>Vehicles</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="panel">
+        <h2>Flow over time</h2>
+        <canvas id="flow-chart-2" height="110"></canvas>
+      </div>
+    </section>
+
+    <section id="view-plates" class="view">
+      <h1>Number plates</h1>
+      <div class="panel toolbar">
+        <input id="plate-search" type="search" placeholder="Search plate, e.g. ABC123">
+        <a class="btn" href="/api/export/plates.csv">Export plates CSV</a>
+      </div>
+      <div class="panel">
+        <table id="plates-table"><thead><tr><th>Plate</th><th>Track</th><th>Confidence</th><th>Status</th></tr></thead><tbody></tbody></table>
+        <p id="plates-empty" class="muted" style="display:none">No plate reads recorded yet. Plate OCR runs when a plate model and PaddleOCR are configured.</p>
+      </div>
+    </section>
+
+    <section id="view-events" class="view">
+      <h1>Events</h1>
+      <div class="panel toolbar">
+        <label>Severity
+          <select id="filter-severity">
+            <option value="">All</option><option>high</option><option>medium</option><option>low</option>
+          </select>
+        </label>
+        <a class="btn" href="/api/export/events.csv">Export events CSV</a>
+      </div>
+      <div class="panel"><ul id="event-list" class="event-list"></ul>
+      <p id="events-empty" class="muted" style="display:none">No events recorded yet.</p></div>
+    </section>
+
+    <section id="view-forecast" class="view">
+      <h1>Traffic flow forecast</h1>
+      <div class="panel">
+        <p id="forecast-metrics" class="muted">Loading…</p>
+        <canvas id="forecast-chart" height="120"></canvas>
+      </div>
+    </section>
+    <section id="view-intersection" class="view">
+      <h1>Intersection</h1>
+      <div class="cards">
+        <div class="card"><div class="card-label">Signal state</div><div class="card-value" id="signal-state">–</div></div>
+        <div class="card"><div class="card-label">Red-light violations</div><div class="card-value" id="signal-violations">–</div></div>
+      </div>
+      <div class="panel">
+        <h2>Queues by approach</h2>
+        <table id="queue-table"><thead><tr><th>Approach</th><th>Waiting vehicles</th><th>Recommended green (s)</th></tr></thead><tbody></tbody></table>
+        <p class="muted" id="intersection-note"></p>
+      </div>
+      <div class="panel">
+        <h2>Violation events</h2>
+        <ul id="violation-list" class="event-list"></ul>
+        <p id="violations-empty" class="muted" style="display:none">No red-light violations recorded.</p>
+      </div>
+    </section>
+
+    <section id="view-signs" class="view">
+      <h1>Traffic signs</h1>
+      <div class="panel toolbar">
+        <input id="sign-search" type="search" placeholder="Search sign, e.g. Stop">
+        <a class="btn" href="/api/export/signs.csv">Export signs CSV</a>
+      </div>
+      <div class="panel">
+        <table id="signs-table"><thead><tr><th>Sign</th><th>Confidence</th><th>Status</th><th>Scene</th></tr></thead><tbody></tbody></table>
+        <p id="signs-empty" class="muted" style="display:none">No signs recorded yet. Signs are logged when the sign module runs on a scene.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

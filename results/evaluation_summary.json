@@ -1,0 +1,383 @@
+{
+  "detector_benchmark": {
+    "settings": {
+      "frozen_confidence": 0.2,
+      "threshold_tuning": {
+        "model": "yolov8s",
+        "imgsz": 640,
+        "validation_frames": "data/traffic_dense.mp4 frames 0-140, every 10th (15 frames)",
+        "criterion": "total vehicle detections on validation frames (no labelled ground truth available)",
+        "detections_by_confidence": {
+          "0.2": 317,
+          "0.25": 298,
+          "0.3": 279,
+          "0.35": 267,
+          "0.45": 225
+        }
+      },
+      "hardware": "shared CPU only (same machine as the first build)"
+    },
+    "dense_video": {
+      "video": "data/traffic_dense.mp4 (1280x720, 471 frames, elevated oblique highway view)",
+      "frames": "30 frames, every 10th from frame 150 (disjoint from validation)",
+      "results": {
+        "yolov8n": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 6.95,
+          "mean_detections_per_frame": 17.33,
+          "total_detections": 520
+        },
+        "yolov8s": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 2.68,
+          "mean_detections_per_frame": 21.27,
+          "total_detections": 638
+        },
+        "yolov8m": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 1.04,
+          "mean_detections_per_frame": 20.43,
+          "total_detections": 613
+        },
+        "yolo11n": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 5.02,
+          "mean_detections_per_frame": 17.03,
+          "total_detections": 511
+        },
+        "yolo11s": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 3.5,
+          "mean_detections_per_frame": 20.1,
+          "total_detections": 603
+        },
+        "yolo11m": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 1.16,
+          "mean_detections_per_frame": 21.33,
+          "total_detections": 640
+        },
+        "rtdetr-l": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 0.22,
+          "mean_detections_per_frame": 41.77,
+          "total_detections": 1253
+        },
+        "yolov8n@1280": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 1280,
+          "fps": 2.33,
+          "mean_detections_per_frame": 27.3,
+          "total_detections": 819
+        },
+        "yolov8s@1280": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 1280,
+          "fps": 0.81,
+          "mean_detections_per_frame": 28.53,
+          "total_detections": 856
+        },
+        "yolov8m@1280": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 1280,
+          "fps": 0.29,
+          "mean_detections_per_frame": 28.27,
+          "total_detections": 848
+        }
+      }
+    },
+    "original_video": {
+      "video": "data/traffic.mp4 (768x432, 377 frames, overhead parking view)",
+      "frames": "30 frames, every 10th from the start (same frames as the first build)",
+      "results": {
+        "yolov8n": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 5.99,
+          "mean_detections_per_frame": 0.33,
+          "total_detections": 10
+        },
+        "yolov8s": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 2.46,
+          "mean_detections_per_frame": 0.13,
+          "total_detections": 4
+        },
+        "yolov8m": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 1.19,
+          "mean_detections_per_frame": 0.3,
+          "total_detections": 9
+        },
+        "yolo11n": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 4.96,
+          "mean_detections_per_frame": 0.03,
+          "total_detections": 1
+        },
+        "yolo11s": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 2.89,
+          "mean_detections_per_frame": 0.13,
+          "total_detections": 4
+        },
+        "yolo11m": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 1.08,
+          "mean_detections_per_frame": 0.27,
+          "total_detections": 8
+        },
+        "rtdetr-l": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 640,
+          "fps": 0.37,
+          "mean_detections_per_frame": 1.27,
+          "total_detections": 38
+        },
+        "yolov8s@1280": {
+          "frames": 30,
+          "confidence": 0.2,
+          "imgsz": 1280,
+          "fps": 0.87,
+          "mean_detections_per_frame": 0.2,
+          "total_detections": 6
+        }
+      }
+    },
+    "first_build_baseline": {
+      "yolov8n": {
+        "frames": 30,
+        "fps": 1.12,
+        "mean_detections_per_frame": 0.17,
+        "total_detections": 5
+      },
+      "yolo11n": {
+        "frames": 30,
+        "fps": 1.1,
+        "mean_detections_per_frame": 0.0,
+        "total_detections": 0
+      },
+      "rtdetr-l": {
+        "frames": 30,
+        "fps": 0.1,
+        "mean_detections_per_frame": 1.1,
+        "total_detections": 33
+      },
+      "settings": {
+        "confidence": 0.35,
+        "imgsz": 640,
+        "video": "data/traffic.mp4"
+      }
+    }
+  },
+  "pipeline_run": {
+    "frames": 471,
+    "detections": 11787,
+    "events": 0,
+    "counts": {
+      "car:inbound": 34,
+      "motorcycle:inbound": 10,
+      "truck:inbound": 4,
+      "total": 48
+    },
+    "settings": {
+      "detector": "yolov8s",
+      "confidence": 0.2,
+      "imgsz": 1280,
+      "tracker": "botsort.yaml",
+      "source": "data/traffic_dense.mp4"
+    }
+  },
+  "counting": {
+    "ground_truth_total": 7,
+    "counted_total": 7,
+    "by_class_direction": {
+      "bus:inbound": 1,
+      "car:inbound": 1,
+      "car:outbound": 3,
+      "motorcycle:outbound": 1,
+      "truck:inbound": 1,
+      "total": 7
+    },
+    "exact_match": true,
+    "note": "Counting logic verified on synthetic tracks with known crossings. The detector-based count on the sample video has no independent manual ground truth and is reported as a raw count only."
+  },
+  "slots": {
+    "slots": 9,
+    "accuracy": 1.0,
+    "vehicles_detected_in_image": 64,
+    "per_slot": {
+      "C1": {
+        "label_occupied": true,
+        "predicted_occupied": true,
+        "correct": true
+      },
+      "C2": {
+        "label_occupied": true,
+        "predicted_occupied": true,
+        "correct": true
+      },
+      "C3": {
+        "label_occupied": true,
+        "predicted_occupied": true,
+        "correct": true
+      },
+      "C4": {
+        "label_occupied": true,
+        "predicted_occupied": true,
+        "correct": true
+      },
+      "C5": {
+        "label_occupied": true,
+        "predicted_occupied": true,
+        "correct": true
+      },
+      "F1": {
+        "label_occupied": false,
+        "predicted_occupied": false,
+        "correct": true
+      },
+      "F2": {
+        "label_occupied": false,
+        "predicted_occupied": false,
+        "correct": true
+      },
+      "F3": {
+        "label_occupied": false,
+        "predicted_occupied": false,
+        "correct": true
+      },
+      "F4": {
+        "label_occupied": false,
+        "predicted_occupied": false,
+        "correct": true
+      }
+    },
+    "note": "Labels were assigned by visual inspection of the image: C1-C5 cover clearly visible parked cars, F1-F4 cover open lane areas with no vehicle. An earlier labelling on the bottom row scored 0.444 because several vehicles there are truncated by the image edge and were not detected."
+  },
+  "forecast": {
+    "mae": 8.502,
+    "rmse": 9.761,
+    "baseline_mae": 8.463,
+    "baseline_rmse": 10.47
+  },
+  "simulation": {
+    "fixed": {
+      "mean_delay_s": 258.33,
+      "vehicles_served": 1247,
+      "remaining_queue": 184
+    },
+    "adaptive": {
+      "mean_delay_s": 25.4,
+      "vehicles_served": 1431,
+      "remaining_queue": 0
+    },
+    "delay_reduction_percent": 90.2,
+    "scenario": "Simulated two-approach junction, 120 s cycle, arrival rates 0.30 vs 0.10 vehicles/s: the busier approach is oversaturated under fixed timing, which is the case adaptive splits are designed for.",
+    "note": "Simulation result only. The system recommends timings; it does not control real signals."
+  },
+  "signs": {
+    "test_accuracy_top1": 0.8055,
+    "test_images": 12630,
+    "train_images": 23220,
+    "epochs": 6,
+    "per_class_accuracy": {
+      "Speed limit 20": 0.45,
+      "Speed limit 30": 0.728,
+      "Speed limit 50": 0.7,
+      "Speed limit 60": 0.698,
+      "Speed limit 70": 0.717,
+      "Speed limit 80": 0.641,
+      "End of speed limit 80": 0.66,
+      "Speed limit 100": 0.704,
+      "Speed limit 120": 0.864,
+      "No passing": 0.84,
+      "No passing for vehicles over 3.5t": 0.924,
+      "Right-of-way at intersection": 0.936,
+      "Priority road": 0.891,
+      "Yield": 0.978,
+      "Stop": 1.0,
+      "No vehicles": 0.957,
+      "Vehicles over 3.5t prohibited": 0.913,
+      "No entry": 0.808,
+      "General caution": 0.726,
+      "Dangerous curve left": 0.95,
+      "Dangerous curve right": 0.511,
+      "Double curve": 0.667,
+      "Bumpy road": 0.958,
+      "Slippery road": 0.38,
+      "Road narrows": 0.544,
+      "Road work": 0.827,
+      "Traffic signals": 0.922,
+      "Pedestrians": 0.35,
+      "Children crossing": 0.64,
+      "Bicycles crossing": 0.733,
+      "Beware of ice/snow": 0.367,
+      "Wild animals crossing": 0.881,
+      "End of all limits": 0.983,
+      "Turn right ahead": 0.967,
+      "Turn left ahead": 0.992,
+      "Ahead only": 0.879,
+      "Go straight or right": 0.75,
+      "Go straight or left": 1.0,
+      "Keep right": 0.955,
+      "Keep left": 0.733,
+      "Roundabout mandatory": 0.944,
+      "End of no passing": 0.383,
+      "End of no passing for vehicles over 3.5t": 0.711
+    },
+    "weakest_classes": [
+      {
+        "label": "Pedestrians",
+        "accuracy": 0.35
+      },
+      {
+        "label": "Beware of ice/snow",
+        "accuracy": 0.367
+      },
+      {
+        "label": "Slippery road",
+        "accuracy": 0.38
+      },
+      {
+        "label": "End of no passing",
+        "accuracy": 0.383
+      },
+      {
+        "label": "Speed limit 20",
+        "accuracy": 0.45
+      }
+    ],
+    "weights": "models/sign_cnn.pt",
+    "train_seconds": 2074.9
+  }
+}

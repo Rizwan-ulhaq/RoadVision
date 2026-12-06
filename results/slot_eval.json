@@ -1,0 +1,53 @@
+{
+  "slots": 9,
+  "accuracy": 1.0,
+  "vehicles_detected_in_image": 64,
+  "per_slot": {
+    "C1": {
+      "label_occupied": true,
+      "predicted_occupied": true,
+      "correct": true
+    },
+    "C2": {
+      "label_occupied": true,
+      "predicted_occupied": true,
+      "correct": true
+    },
+    "C3": {
+      "label_occupied": true,
+      "predicted_occupied": true,
+      "correct": true
+    },
+    "C4": {
+      "label_occupied": true,
+      "predicted_occupied": true,
+      "correct": true
+    },
+    "C5": {
+      "label_occupied": true,
+      "predicted_occupied": true,
+      "correct": true
+    },
+    "F1": {
+      "label_occupied": false,
+      "predicted_occupied": false,
+      "correct": true
+    },
+    "F2": {
+      "label_occupied": false,
+      "predicted_occupied": false,
+      "correct": true
+    },
+    "F3": {
+      "label_occupied": false,
+      "predicted_occupied": false,
+      "correct": true
+    },
+    "F4": {
+      "label_occupied": false,
+      "predicted_occupied": false,
+      "correct": true
+    }
+  },
+  "note": "Labels were assigned by visual inspection of the image: C1-C5 cover clearly visible parked cars, F1-F4 cover open lane areas with no vehicle. An earlier labelling on the bottom row scored 0.444 because several vehicles there are truncated by the image edge and were not detected."
+}

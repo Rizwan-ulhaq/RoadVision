@@ -1,0 +1,15 @@
+{
+  "fixed": {
+    "mean_delay_s": 258.33,
+    "vehicles_served": 1247,
+    "remaining_queue": 184
+  },
+  "adaptive": {
+    "mean_delay_s": 25.4,
+    "vehicles_served": 1431,
+    "remaining_queue": 0
+  },
+  "delay_reduction_percent": 90.2,
+  "scenario": "Simulated two-approach junction, 120 s cycle, arrival rates 0.30 vs 0.10 vehicles/s: the busier approach is oversaturated under fixed timing, which is the case adaptive splits are designed for.",
+  "note": "Simulation result only. The system recommends timings; it does not control real signals."
+}

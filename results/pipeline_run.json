@@ -1,0 +1,18 @@
+{
+  "frames": 471,
+  "detections": 11787,
+  "events": 0,
+  "counts": {
+    "car:inbound": 34,
+    "motorcycle:inbound": 10,
+    "truck:inbound": 4,
+    "total": 48
+  },
+  "settings": {
+    "detector": "yolov8s",
+    "confidence": 0.2,
+    "imgsz": 1280,
+    "tracker": "botsort.yaml",
+    "source": "data/traffic_dense.mp4"
+  }
+}

@@ -1,0 +1,20 @@
+source: data/traffic.mp4
+detector: yolov8n
+confidence: 0.35
+tracker: botsort.yaml
+db_path: results/eval_run.db
+slots: []
+no_parking_zones: []
+counting_line: [[0, 216], [768, 216]]
+direction_names: {forward: inbound, reverse: outbound}
+expected_direction: [0, -1]
+homography_image_points: []
+homography_world_points: []
+plate_model: ""
+stopped_seconds: 20.0
+congestion_vehicle_threshold: 12
+overstay_seconds: 7200.0
+signal_roi: []
+stop_line: []
+lanes: {}
+sign_weights: ""

@@ -1,0 +1,5 @@
+{
+  "evaluated": false,
+  "paddleocr_available": false,
+  "reason": "PaddleOCR is not installed in this environment and no labelled plate image set is bundled, so OCR accuracy is not reported. The OCR interface, text cleaning and multi-frame voting are covered by unit tests."
+}
