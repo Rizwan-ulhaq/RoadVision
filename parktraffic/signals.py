@@ -43,6 +43,51 @@ def classify_signal_crop(crop):
     return best, round(scores[best], 3)
 
 
+def propose_signal_housing(image):
+    """Locate the lit lamp by colour-blob segmentation and build the
+    three-lamp housing crop around it (band position follows the lamp
+    colour: red top, yellow middle, green bottom).
+
+    Returns (crop, (x0, y0, x1, y1)) or None when no lamp-like blob is
+    found. Used on still photos of a signal, where the housing is not
+    given by a configured ROI."""
+    if image is None or image.size == 0:
+        return None
+    import cv2
+    import numpy as np
+    ranges = {
+        "red": [((0, 90, 90), (10, 255, 255)), ((160, 90, 90), (180, 255, 255))],
+        "yellow": [((18, 90, 90), (35, 255, 255))],
+        "green": [((40, 70, 90), (92, 255, 255))],
+    }
+    band = {"red": 0, "yellow": 1, "green": 2}
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    best = None
+    for name, spans in ranges.items():
+        mask = None
+        for lo, hi in spans:
+            m = cv2.inRange(hsv, np.array(lo), np.array(hi))
+            mask = m if mask is None else cv2.bitwise_or(mask, m)
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        for cnt in contours:
+            area = cv2.contourArea(cnt)
+            if best is None or area > best[0]:
+                best = (area, name, cv2.boundingRect(cnt))
+    if best is None or best[0] < 60:
+        return None
+    _, name, (x, y, w, h) = best
+    d = max(w, h)
+    height, width = image.shape[:2]
+    crop_h, crop_w = 3.6 * d, 1.9 * d
+    top = y - band[name] * 1.2 * d - 0.1 * d
+    left = (x + w / 2) - crop_w / 2
+    x0, y0 = max(0, int(left)), max(0, int(top))
+    x1, y1 = min(width, int(left + crop_w)), min(height, int(top + crop_h))
+    if x1 <= x0 or y1 <= y0:
+        return None
+    return image[y0:y1, x0:x1], (x0, y0, x1, y1)
+
+
 class SignalStateSmoother:
     """Majority vote over a sliding window; a single flickering frame
     cannot change the reported state."""

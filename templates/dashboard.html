@@ -105,6 +105,23 @@
 
     <section id="view-parking" class="view">
       <h1>Parking</h1>
+      <details class="panel test-panel" open>
+        <summary>Test it yourself — your own parking photo</summary>
+        <div class="test-body" data-test-panel="parking" data-endpoint-image="/api/test/parking-image" data-accept="image/*">
+          <div class="test-controls">
+            <input type="file" class="test-file" accept="image/*">
+            <button type="button" class="btn btn-ghost test-camera-btn">Use camera</button>
+            <button type="button" class="btn test-analyse" disabled>Analyse</button>
+          </div>
+          <div class="test-camera" hidden>
+            <video class="test-video" autoplay playsinline muted></video>
+            <button type="button" class="btn test-capture">Capture photo</button>
+          </div>
+          <p class="muted test-note">Upload a parking photo, or capture one with your camera (the browser will ask for camera permission; nothing is sent until you press Analyse). The YOLOv8s detector runs on the image. Slot occupancy is evaluated only when the photo matches the configured camera view — otherwise you get the detection results and a note saying so.</p>
+          <div class="test-status" hidden><span class="spinner"></span> Running the detector…</div>
+          <div class="test-result"></div>
+        </div>
+      </details>
       <div class="panel">
         <h2>Slot map</h2>
         <div id="slot-map" class="slot-map large"></div>
@@ -118,6 +135,23 @@
 
     <section id="view-traffic" class="view">
       <h1>Traffic</h1>
+      <details class="panel test-panel" open>
+        <summary>Test it yourself — your own traffic video or photo</summary>
+        <div class="test-body" data-test-panel="traffic" data-endpoint-image="/api/test/traffic-image" data-endpoint-video="/api/test/traffic-video" data-accept="image/*,video/mp4,video/*">
+          <div class="test-controls">
+            <input type="file" class="test-file" accept="image/*,video/mp4,video/*">
+            <button type="button" class="btn btn-ghost test-camera-btn">Use camera</button>
+            <button type="button" class="btn test-analyse" disabled>Analyse</button>
+          </div>
+          <div class="test-camera" hidden>
+            <video class="test-video" autoplay playsinline muted></video>
+            <button type="button" class="btn test-capture">Capture photo</button>
+          </div>
+          <p class="muted test-note">Upload an MP4 clip and vehicles are tracked with BoT-SORT and counted across the counting line (up to 300 frames per upload, so a short clip works best). Upload or capture a photo instead and you get the detections by class. Camera use needs the browser's camera permission.</p>
+          <div class="test-status" hidden><span class="spinner"></span> Processing — video tracking can take a little while…</div>
+          <div class="test-result"></div>
+        </div>
+      </details>
       <div class="panel toolbar">
         <label>Class
           <select id="filter-class">
@@ -144,6 +178,23 @@
 
     <section id="view-plates" class="view">
       <h1>Number plates</h1>
+      <details class="panel test-panel" open>
+        <summary>Test it yourself — read a plate from your own photo</summary>
+        <div class="test-body" data-test-panel="plates" data-endpoint-image="/api/test/plate-image" data-accept="image/*">
+          <div class="test-controls">
+            <input type="file" class="test-file" accept="image/*">
+            <button type="button" class="btn btn-ghost test-camera-btn">Use camera</button>
+            <button type="button" class="btn test-analyse" disabled>Analyse</button>
+          </div>
+          <div class="test-camera" hidden>
+            <video class="test-video" autoplay playsinline muted></video>
+            <button type="button" class="btn test-capture">Capture photo</button>
+          </div>
+          <p class="muted test-note">Upload a photo with a number plate, or capture one with your camera (the browser will ask for camera permission). The plate OCR runs on it and the read — with its confidence, and marked uncertain when weak — is added to the list below. A close, straight-on plate photo reads best.</p>
+          <div class="test-status" hidden><span class="spinner"></span> Running plate OCR…</div>
+          <div class="test-result"></div>
+        </div>
+      </details>
       <div class="panel toolbar">
         <input id="plate-search" type="search" placeholder="Search plate, e.g. ABC123">
         <a class="btn" href="/api/export/plates.csv">Export plates CSV</a>
@@ -177,6 +228,23 @@
     </section>
     <section id="view-intersection" class="view">
       <h1>Intersection</h1>
+      <details class="panel test-panel" open>
+        <summary>Test it yourself — classify a traffic light from your own photo</summary>
+        <div class="test-body" data-test-panel="intersection" data-endpoint-image="/api/test/signal-image" data-accept="image/*">
+          <div class="test-controls">
+            <input type="file" class="test-file" accept="image/*">
+            <button type="button" class="btn btn-ghost test-camera-btn">Use camera</button>
+            <button type="button" class="btn test-analyse" disabled>Analyse</button>
+          </div>
+          <div class="test-camera" hidden>
+            <video class="test-video" autoplay playsinline muted></video>
+            <button type="button" class="btn test-capture">Capture photo</button>
+          </div>
+          <p class="muted test-note">Upload a photo of a traffic light, or capture one with your camera (the browser will ask for camera permission). The lit lamp is located, the housing crop is classified as red, yellow or green, and the result becomes the latest signal state above.</p>
+          <div class="test-status" hidden><span class="spinner"></span> Classifying the signal…</div>
+          <div class="test-result"></div>
+        </div>
+      </details>
       <div class="cards">
         <div class="card">
           <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="19" rx="2.5"/><circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg></span>
@@ -201,6 +269,23 @@
 
     <section id="view-signs" class="view">
       <h1>Traffic signs</h1>
+      <details class="panel test-panel" open>
+        <summary>Test it yourself — recognise a sign from your own photo</summary>
+        <div class="test-body" data-test-panel="signs" data-endpoint-image="/api/test/sign-image" data-accept="image/*">
+          <div class="test-controls">
+            <input type="file" class="test-file" accept="image/*">
+            <button type="button" class="btn btn-ghost test-camera-btn">Use camera</button>
+            <button type="button" class="btn test-analyse" disabled>Analyse</button>
+          </div>
+          <div class="test-camera" hidden>
+            <video class="test-video" autoplay playsinline muted></video>
+            <button type="button" class="btn test-capture">Capture photo</button>
+          </div>
+          <p class="muted test-note">Upload a photo of a road sign, or capture one with your camera (the browser will ask for camera permission). The trained GTSRB classifier (43 sign classes) runs on it — on a detected sign region when one is found, otherwise on the centre crop — and the read is added to the list below. A photo framed on the sign itself works best.</p>
+          <div class="test-status" hidden><span class="spinner"></span> Running the sign classifier…</div>
+          <div class="test-result"></div>
+        </div>
+      </details>
       <div class="panel toolbar">
         <input id="sign-search" type="search" placeholder="Search sign, e.g. Stop">
         <a class="btn" href="/api/export/signs.csv">Export signs CSV</a>

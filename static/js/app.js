@@ -176,3 +176,153 @@ function connectWS() {
   } catch (e) { /* WebSocket unavailable; polling covers it */ }
 }
 connectWS();
+
+/* ---------- live test panels: upload or camera, real models ---------- */
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function statGrid(pairs) {
+  return `<div class="result-grid">${pairs.map(([k, v]) =>
+    `<div class="result-stat"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>`;
+}
+function detTable(dets) {
+  if (!dets || !dets.length) return "";
+  return `<table><thead><tr><th>Class</th><th>Confidence</th></tr></thead><tbody>${
+    dets.map((d) => `<tr><td>${esc(d.class_name)}</td><td>${esc(d.confidence)}</td></tr>`).join("")
+  }</tbody></table>`;
+}
+function resultImg(r) { return r.image ? `<img alt="Annotated result" src="${r.image}">` : ""; }
+
+const TEST_RENDERERS = {
+  parking(r) {
+    let html = resultImg(r) + statGrid([["Vehicles detected", r.vehicles_detected],
+      ["Scene match", r.scene_match ? "Yes — slot map applied" : "No"]]);
+    if (r.slots) {
+      html += `<table><thead><tr><th>Slot</th><th>State</th></tr></thead><tbody>${
+        r.slots.map((s) => `<tr><td>${esc(s.slot_id)}</td><td>${s.occupied
+          ? '<span class="badge uncertain">Occupied</span>' : '<span class="badge">Free</span>'}</td></tr>`).join("")
+      }</tbody></table>`;
+    }
+    return html + (r.note ? `<p class="muted">${esc(r.note)}</p>` : "") + detTable(r.detections);
+  },
+  traffic(r) {
+    let html = resultImg(r);
+    if (r.counts) {  // video result
+      html += statGrid([["Frames processed", r.frames_processed],
+        ["Detections", r.detections], ["Vehicles counted", r.counts.total ?? 0]]);
+      if (r.counts_detail && r.counts_detail.length) {
+        html += `<table><thead><tr><th>Class</th><th>Direction</th><th>Counted</th></tr></thead><tbody>${
+          r.counts_detail.map((c) => `<tr><td>${esc(c.class_name)}</td><td>${esc(c.direction)}</td><td>${esc(c.n)}</td></tr>`).join("")
+        }</tbody></table>`;
+      } else html += `<p class="muted">No vehicle crossed the counting line in this clip.</p>`;
+      return html + (r.note ? `<p class="muted">${esc(r.note)}</p>` : "");
+    }
+    const byClass = Object.entries(r.by_class || {}).map(([k, v]) => [k, v]);
+    return html + statGrid([["Vehicles detected", r.vehicles_detected], ...byClass]) + detTable(r.detections);
+  },
+  plates(r) {
+    let html = resultImg(r);
+    if (!r.found) return html + `<div class="test-error">${esc(r.message || "No plate was read.")}</div>`;
+    html += `<div class="test-ok">${esc(r.message || "Plate read.")}</div>` + statGrid([
+      ["Plate", r.plate], ["Confidence", r.confidence],
+      ["Status", r.uncertain ? "Uncertain" : "Read"], ["Engine", r.engine || ""]]);
+    return html;
+  },
+  signs(r) {
+    let html = resultImg(r);
+    if (!r.found) return html + `<div class="test-error">${esc(r.message || "The sign could not be classified.")}</div>`;
+    html += `<div class="test-ok">${esc(r.message || "Sign recognised.")}</div>` + statGrid([
+      ["Predicted sign", r.label], ["Confidence", r.confidence],
+      ["Status", r.uncertain ? "Uncertain" : "Read"]]);
+    if (r.top3 && r.top3.length) {
+      html += `<table><thead><tr><th>Top 3</th><th>Confidence</th></tr></thead><tbody>${
+        r.top3.map((t) => `<tr><td>${esc(t.label)}</td><td>${esc(t.confidence)}</td></tr>`).join("")
+      }</tbody></table>`;
+    }
+    return html + (r.crop_used ? `<p class="muted">Crop used: ${esc(r.crop_used)}.</p>` : "");
+  },
+  intersection(r) {
+    let html = resultImg(r) + statGrid([["Signal state", r.state], ["Score", r.score],
+      ["Housing located", r.housing_found ? "Yes" : "No — whole image used"]]);
+    if (r.note) html += `<p class="muted">${esc(r.note)}</p>`;
+    if (r.message) html += `<div class="test-ok">${esc(r.message)}</div>`;
+    return html;
+  },
+};
+
+document.querySelectorAll("[data-test-panel]").forEach((panel) => {
+  const name = panel.dataset.testPanel;
+  const fileInput = panel.querySelector(".test-file");
+  const analyseBtn = panel.querySelector(".test-analyse");
+  const cameraBtn = panel.querySelector(".test-camera-btn");
+  const cameraBox = panel.querySelector(".test-camera");
+  const video = panel.querySelector(".test-video");
+  const captureBtn = panel.querySelector(".test-capture");
+  const status = panel.querySelector(".test-status");
+  const result = panel.querySelector(".test-result");
+  let chosen = null;   // File or Blob to send
+  let stream = null;
+
+  function setChosen(file, label) {
+    chosen = file;
+    analyseBtn.disabled = !chosen;
+    if (file) result.innerHTML = `<p class="muted">Ready: ${esc(label || file.name || "captured photo")} — press Analyse.</p>`;
+  }
+  fileInput.addEventListener("change", () => setChosen(fileInput.files[0] || null));
+
+  function stopCamera() {
+    if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+    cameraBox.hidden = true;
+  }
+  cameraBtn.addEventListener("click", async () => {
+    if (!cameraBox.hidden) { stopCamera(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      result.innerHTML = `<div class="test-error">Camera is not available in this browser. Please use the file upload instead.</div>`;
+      return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+      video.srcObject = stream;
+      cameraBox.hidden = false;
+    } catch (e) {
+      result.innerHTML = `<div class="test-error">Camera permission was not granted, or no camera is available. Please allow camera access, or use the file upload instead.</div>`;
+    }
+  });
+  captureBtn.addEventListener("click", () => {
+    if (!stream || !video.videoWidth) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    canvas.toBlob((blob) => {
+      if (blob) setChosen(new File([blob], "camera-capture.jpg", { type: "image/jpeg" }), "camera capture");
+      stopCamera();
+    }, "image/jpeg", 0.92);
+  });
+
+  analyseBtn.addEventListener("click", async () => {
+    if (!chosen) return;
+    const isVideo = (chosen.type || "").startsWith("video/");
+    const endpoint = isVideo && panel.dataset.endpointVideo
+      ? panel.dataset.endpointVideo : panel.dataset.endpointImage;
+    const fd = new FormData();
+    fd.append("file", chosen, chosen.name || (isVideo ? "upload.mp4" : "upload.jpg"));
+    analyseBtn.disabled = true;
+    status.hidden = false;
+    result.innerHTML = "";
+    try {
+      const resp = await fetch(endpoint, { method: "POST", body: fd });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.detail || `Request failed (${resp.status})`);
+      result.innerHTML = (TEST_RENDERERS[name] || (() => ""))(data);
+      if (name === "plates") refreshPlates();
+      if (name === "signs") refreshSigns();
+      if (name === "intersection") refreshIntersection();
+    } catch (e) {
+      result.innerHTML = `<div class="test-error">${esc(e.message || "The analysis failed.")}</div>`;
+    } finally {
+      status.hidden = true;
+      analyseBtn.disabled = !chosen;
+    }
+  });
+});

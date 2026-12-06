@@ -255,40 +255,12 @@ def seed_plates(store, base_ts):
 
 
 def _propose_housing_crop(img):
-    """Locate the lit lamp by colour-blob segmentation and build the
-    three-lamp housing crop around it (band position follows the lamp
-    colour: red top, yellow middle, green bottom)."""
-    import cv2
-    import numpy as np
-    ranges = {
-        "red": [((0, 90, 90), (10, 255, 255)), ((160, 90, 90), (180, 255, 255))],
-        "yellow": [((18, 90, 90), (35, 255, 255))],
-        "green": [((40, 70, 90), (92, 255, 255))],
-    }
-    band = {"red": 0, "yellow": 1, "green": 2}
-    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    best = None
-    for name, spans in ranges.items():
-        mask = None
-        for lo, hi in spans:
-            m = cv2.inRange(hsv, np.array(lo), np.array(hi))
-            mask = m if mask is None else cv2.bitwise_or(mask, m)
-        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        for cnt in contours:
-            area = cv2.contourArea(cnt)
-            if best is None or area > best[0]:
-                best = (area, name, cv2.boundingRect(cnt))
-    if best is None or best[0] < 60:
-        return None
-    _, name, (x, y, w, h) = best
-    d = max(w, h)
-    height, width = img.shape[:2]
-    crop_h, crop_w = 3.6 * d, 1.9 * d
-    top = y - band[name] * 1.2 * d - 0.1 * d
-    left = (x + w / 2) - crop_w / 2
-    x0, y0 = max(0, int(left)), max(0, int(top))
-    x1, y1 = min(width, int(left + crop_w)), min(height, int(top + crop_h))
-    return img[y0:y1, x0:x1]
+    """Housing crop around the lit lamp — delegates to
+    parktraffic.signals.propose_signal_housing, the same proposal the
+    dashboard's live signal test uses."""
+    from parktraffic.signals import propose_signal_housing
+    got = propose_signal_housing(img)
+    return got[0] if got else None
 
 
 def seed_signals(store, base_ts):

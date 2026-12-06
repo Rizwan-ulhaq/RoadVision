@@ -97,8 +97,7 @@ class SignClassifier:
                 self.trained = True
         self.model.eval()
 
-    def predict(self, crop_bgr):
-        """Returns {class_id, label, confidence, uncertain}."""
+    def _probs(self, crop_bgr):
         import cv2
         import numpy as np
         import torch
@@ -106,8 +105,23 @@ class SignClassifier:
         img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
         x = torch.tensor(img.transpose(2, 0, 1))[None]
         with torch.no_grad():
-            probs = torch.softmax(self.model(x), dim=1)[0]
+            return torch.softmax(self.model(x), dim=1)[0]
+
+    def predict(self, crop_bgr):
+        """Returns {class_id, label, confidence, uncertain}."""
+        probs = self._probs(crop_bgr)
         conf, cls = float(probs.max()), int(probs.argmax())
         return {"class_id": cls, "label": label_for(cls),
                 "confidence": round(conf, 3),
                 "uncertain": conf < UNCERTAIN_THRESHOLD}
+
+    def predict_topk(self, crop_bgr, k=3):
+        """Returns the top-k predictions, best first, each
+        {class_id, label, confidence, uncertain}."""
+        import torch
+        probs = self._probs(crop_bgr)
+        top = torch.topk(probs, min(k, int(probs.numel())))
+        return [{"class_id": int(i), "label": label_for(int(i)),
+                 "confidence": round(float(p), 3),
+                 "uncertain": float(p) < UNCERTAIN_THRESHOLD}
+                for p, i in zip(top.values, top.indices)]

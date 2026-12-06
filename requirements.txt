@@ -6,5 +6,6 @@ fastapi>=0.115
 uvicorn[standard]>=0.30
 pyyaml>=6.0
 paddleocr>=2.8 ; sys_platform == "linux"  # optional: plate OCR engine
+easyocr>=1.7  # OCR engine used by the dashboard plate test when PaddleOCR is absent (models download on first use)
 pytest>=8.0
 httpx>=0.27

@@ -37,6 +37,18 @@ RoadVision recommends signal timings only. It does not control real traffic sign
 
 The FastAPI dashboard has separate views for Overview, Parking, Traffic, Plates, Events, Forecast, Intersection and Signs, each with its own icon in the sidebar. The sidebar collapses to an icon rail on desktop and slides in as an off-canvas drawer on a phone, from the menu button in the top bar. The overview shows free slots, vehicles counted, congestion level and events as stat cards with animated counters, with the latest annotated frame and the slot map on the same page. Slots are colour-coded (green free, red occupied), traffic and forecast charts show recorded and predicted flow, and the plate and sign views support instant search. Counts, plates, events and signs export to CSV. Views animate in on switching, cards lift on hover, and the overview stats update live over a WebSocket (with the 5-second polling refresh kept as fallback). The layout is responsive and works on a phone as well as a desktop. HTML, CSS and JavaScript are kept in separate files under `templates/` and `static/`.
 
+### Test it yourself — per-module test panels
+
+Five views carry a **Test it yourself** panel at the top, so the system can be checked on your own inputs instead of only on recorded data. Each panel takes a file upload or a camera capture (the browser asks for camera permission; nothing is sent until you press Analyse), runs the real module in the server, and shows the annotated image and the structured result in the page:
+
+- **Parking** — upload a parking photo: YOLOv8s detection with boxes drawn on the image and the vehicle count. If the photo matches the configured camera view (the scene the slot polygons were defined for), slot occupancy is evaluated and shown per slot; if it does not, the panel says so plainly and shows detections only.
+- **Traffic** — upload a video (MP4, up to 300 frames per upload) for BoT-SORT tracking and line-crossing counts by class and direction, with the counting line drawn on the last annotated frame; or upload/capture a photo for detections by class.
+- **Plates** — upload or capture a plate photo: the OCR path (PaddleOCR when installed, otherwise EasyOCR) reads it, and the read is shown with its confidence and uncertain flag exactly as the module returns them, then added to the plate list. If no plate-like text is read, the panel says so and nothing is logged.
+- **Signs** — upload or capture a sign photo: the trained GTSRB classifier runs on a detected sign region when one is found, otherwise on the centre crop, and shows the prediction, its confidence and the top 3; the read is added to the sign inventory.
+- **Intersection** — upload or capture a traffic-light photo: the lit lamp is located, the housing crop is classified red / yellow / green, and the result becomes the latest signal state in the view.
+
+The test endpoints are `POST /api/test/parking-image`, `/api/test/traffic-image`, `/api/test/traffic-video`, `/api/test/plate-image`, `/api/test/sign-image` and `/api/test/signal-image`. Models load lazily on first use, so the dashboard itself stays fast; the first test on a cold server takes longer while the detector and OCR models load. Plate, sign and signal test results are logged to the same tables the dashboard lists read from, marked as live tests where the schema has a scene field.
+
 ## Results
 
 All figures below come from runs in this environment (CPU only) and are stored in `results/`. Detections per frame is a detection-rate measure — how many vehicles the model reports per frame — not an accuracy figure: there is no labelled ground truth for these videos, so no mAP is claimed for any detector.
